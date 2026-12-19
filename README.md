@@ -1,4 +1,4 @@
-Every US county with its FIPS code, land and water area, location and population for 2020-2025. Half of Americans live in 145 of the 3,144 counties; Los Angeles County has 9.7 million people and Loving County, Texas, 52. From the US Census Bureau.
+Half of Americans live in 145 of the 3,144 US counties; Los Angeles County has 9.7 million people and Loving County, Texas, 52. Every US county with its FIPS code, land and water area, location and population for 2020-2025. From the US Census Bureau.
 
 This is a frozen snapshot of the 2025 Gazetteer and the Vintage 2025 population estimates, retrieved on 19 December 2026 (see Upkeep).
 
