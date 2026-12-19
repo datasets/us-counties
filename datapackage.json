@@ -1,0 +1,271 @@
+{
+  "name": "us-counties",
+  "title": "US counties: FIPS codes, area and population",
+  "description": "Every US county with its FIPS code, land and water area, location and population for 2020-2025. Half of Americans live in 145 of the 3,144 counties; Los Angeles County has 9.7 million people and Loving County, Texas, 52.",
+  "keywords": [
+    "us counties list",
+    "county fips codes",
+    "county population",
+    "county land area",
+    "fips code lookup",
+    "census county data"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain: a work of the US federal government (US Census Bureau).",
+      "path": "https://www.usa.gov/government-copyright"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Census Bureau, 2025 Gazetteer Files: Counties",
+      "path": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_counties_national.zip"
+    },
+    {
+      "title": "US Census Bureau, County Population Totals: 2020-2025 (Vintage 2025), co-est2025-alldata",
+      "path": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv"
+    }
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-19"
+  },
+  "status": "enriched",
+  "resources": [
+    {
+      "path": "data/us-counties.csv",
+      "name": "counties",
+      "title": "US counties and county-equivalents with FIPS codes, area and population",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "fips"
+        ],
+        "fields": [
+          {
+            "name": "fips",
+            "type": "string",
+            "description": "Five-digit FIPS code (state + county), e.g. 06037 for Los Angeles County.",
+            "constraints": {
+              "pattern": "[0-9]{5}"
+            }
+          },
+          {
+            "name": "state_fips",
+            "type": "string",
+            "description": "Two-digit state FIPS code."
+          },
+          {
+            "name": "county_fips",
+            "type": "string",
+            "description": "Three-digit county FIPS code within the state."
+          },
+          {
+            "name": "state_abbr",
+            "type": "string",
+            "description": "USPS state abbreviation."
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "description": "State name (Puerto Rico for its municipios)."
+          },
+          {
+            "name": "county",
+            "type": "string",
+            "description": "County or county-equivalent name, e.g. 'Autauga County', 'Orleans Parish', 'Capitol Planning Region'."
+          },
+          {
+            "name": "ansi_code",
+            "type": "string",
+            "description": "ANSI (GNIS) feature code."
+          },
+          {
+            "name": "land_area_sqmi",
+            "type": "number",
+            "description": "Land area, square miles.",
+            "unit": "square miles"
+          },
+          {
+            "name": "water_area_sqmi",
+            "type": "number",
+            "description": "Water area, square miles.",
+            "unit": "square miles"
+          },
+          {
+            "name": "land_area_m2",
+            "type": "integer",
+            "description": "Land area, square metres.",
+            "unit": "square metres"
+          },
+          {
+            "name": "water_area_m2",
+            "type": "integer",
+            "description": "Water area, square metres.",
+            "unit": "square metres"
+          },
+          {
+            "name": "latitude",
+            "type": "number",
+            "description": "Latitude of the internal point (near the centre)."
+          },
+          {
+            "name": "longitude",
+            "type": "number",
+            "description": "Longitude of the internal point."
+          },
+          {
+            "name": "population_base_2020",
+            "type": "integer",
+            "description": "Population estimates base, 1 April 2020 (empty for Puerto Rico)."
+          },
+          {
+            "name": "population_2020",
+            "type": "integer",
+            "description": "Resident population estimate, 1 July 2020 (Vintage 2025; empty for Puerto Rico)."
+          },
+          {
+            "name": "population_2021",
+            "type": "integer",
+            "description": "Resident population estimate, 1 July 2021 (Vintage 2025; empty for Puerto Rico)."
+          },
+          {
+            "name": "population_2022",
+            "type": "integer",
+            "description": "Resident population estimate, 1 July 2022 (Vintage 2025; empty for Puerto Rico)."
+          },
+          {
+            "name": "population_2023",
+            "type": "integer",
+            "description": "Resident population estimate, 1 July 2023 (Vintage 2025; empty for Puerto Rico)."
+          },
+          {
+            "name": "population_2024",
+            "type": "integer",
+            "description": "Resident population estimate, 1 July 2024 (Vintage 2025; empty for Puerto Rico)."
+          },
+          {
+            "name": "population_2025",
+            "type": "integer",
+            "description": "Resident population estimate, 1 July 2025 (Vintage 2025; empty for Puerto Rico)."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "population-area",
+      "title": "Los Angeles County has 9.7 million people; Loving County, Texas, has 52",
+      "description": "Population (1 July 2025) against land area for each of the 3,144 US counties, both on log scales. Half of Americans live in the 145 most populous counties.",
+      "resources": [
+        "counties"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "transform": [
+          {
+            "filter": "datum.population_2025 != null && datum.population_2025 !== ''"
+          },
+          {
+            "calculate": "toNumber(datum.population_2025)",
+            "as": "pop"
+          },
+          {
+            "calculate": "toNumber(datum.land_area_sqmi)",
+            "as": "area"
+          },
+          {
+            "filter": "datum.area > 0"
+          },
+          {
+            "calculate": "toNumber(datum.fips) === 6037 || toNumber(datum.fips) === 48301 ? datum.county + ', ' + datum.state_abbr : ''",
+            "as": "label"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "circle",
+              "size": 10,
+              "opacity": 0.45,
+              "color": "#4c6a92"
+            },
+            "encoding": {
+              "x": {
+                "field": "area",
+                "type": "quantitative",
+                "scale": {
+                  "type": "log"
+                },
+                "title": "Land area (square miles, log scale)"
+              },
+              "y": {
+                "field": "pop",
+                "type": "quantitative",
+                "scale": {
+                  "type": "log"
+                },
+                "title": "Population, 2025 (log scale)"
+              },
+              "tooltip": [
+                {
+                  "field": "county",
+                  "title": "County"
+                },
+                {
+                  "field": "state",
+                  "title": "State"
+                },
+                {
+                  "field": "pop",
+                  "title": "Population",
+                  "type": "quantitative",
+                  "format": ","
+                },
+                {
+                  "field": "area",
+                  "title": "Square miles",
+                  "type": "quantitative",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.label !== ''"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "fontSize": 11,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "area",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "pop",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "label"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
